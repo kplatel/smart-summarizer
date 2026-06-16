@@ -13,6 +13,7 @@
     "@ai-sdk/groq": "^3.0.41",
     "@ai-sdk/openai": "^3.0.71",
     "@ai-sdk/react": "^3.0.208",
+    "@nanostores/react": "github:ai/react",
     "ai": "^6.0.206",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

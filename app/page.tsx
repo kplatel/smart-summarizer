@@ -1,46 +1,62 @@
 'use client';
 
-import { useState } from "react";
-import { useChat } from "@ai-sdk/react";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { useChat } from '@ai-sdk/react';
+import type { UIMessage } from 'ai';
+
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 
 export default function Home() {
-  const [text, setText] = useState("");
   const { messages, sendMessage, status } = useChat();
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!text.trim()) return;
+  const [input, setInput] = useState('');
 
-    await sendMessage({ text });
-    setText("");
-  };
+  const isLoading =
+    status === 'submitted' ||
+    status === 'streaming';
+
+  async function handleSubmit(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
+    e.preventDefault();
+
+    if (!input.trim()) return;
+
+    await sendMessage({
+      text: input,
+    });
+
+    setInput('');
+  }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight mb-8">
+      <h1 className="mb-8 text-4xl font-extrabold">
         Smart-Summarizer
       </h1>
 
-      <form onSubmit={handleSubmit} className="w-full max-w-sm">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-sm"
+      >
         <Card className="w-full">
           <CardHeader>
-            <CardTitle>Analyse de texte</CardTitle>
+            <CardTitle>Analyse</CardTitle>
           </CardHeader>
 
           <CardContent>
             <Textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Coller votre texte ici..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Collez votre texte ici..."
             />
           </CardContent>
 
@@ -48,22 +64,33 @@ export default function Home() {
             <Button
               className="w-full"
               type="submit"
-              disabled={status === "streaming"}
+              disabled={isLoading}
             >
-              {status === "streaming" ? "Analyse..." : "Analyser avec l'IA"}
+              {isLoading
+                ? 'Analyse...'
+                : 'Analyser'}
             </Button>
           </CardFooter>
         </Card>
       </form>
 
-      <div className="mt-8 w-full max-w-sm space-y-3">
-        {messages.map((m) => (
-          <div key={m.id} className="p-4 border rounded-lg bg-secondary">
-            {m.parts
-              .filter((part) => part.type === "text")
-              .map((part, index) => (
-                <p key={index}>{part.text}</p>
-              ))}
+      <div className="mt-8 w-full max-w-sm">
+        {messages.map((message: UIMessage) => (
+          <div
+            key={message.id}
+            className="mt-2 rounded-lg border bg-secondary p-4"
+          >
+            {message.parts.map((part, index) => {
+              if (part.type === 'text') {
+                return (
+                  <p key={index}>
+                    {part.text}
+                  </p>
+                );
+              }
+
+              return null;
+            })}
           </div>
         ))}
       </div>
